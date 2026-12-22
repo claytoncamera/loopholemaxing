@@ -12,7 +12,7 @@ import tempfile
 
 
 ROOT_FILES = {
-    "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml",
+    "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "llms.txt",
     "styles.css", "capture.js", "portfolio-ledger.js", "favicon.ico", "favicon.svg",
 }
 BROWSER_DIRS = {

@@ -23,7 +23,7 @@ for (const fetcher of [async () => { throw new Error('offline'); }, async () => 
   assert.match(ids['btc-record-summary'].textContent, /unavailable/);
 }
 const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.equal((home.match(/data-btc-resolved>/g) || []).length, 4, 'all four public figure locations share the source');
+assert.equal((home.match(/data-btc-resolved>/g) || []).length, 3, 'the three archive figures share the source');
 assert.match(home, /type="module" src="\/portfolio-ledger.js"/);
 assert.match(home, /hero-stat-val:not\(\[data-btc-resolved\]\)/, 'count-up must not overwrite fetched values');
 console.log('PASS: portfolio ledger validity, baseline units, freshness, shared updates and unavailable states');

@@ -57,3 +57,18 @@ for (const wing of [...creations.wings, ...(creations.engagement || [])]) {
     `${wing.slug} must not link to a private API or owner dashboard`);
 }
 console.log('OK: Agora excludes wrong-signed orbital savings and private owner destinations');
+
+const portfolio = read('index.html');
+const list = creations.wings;
+const featured = Number(portfolio.match(/(\d+) featured projects/)[1]);
+assert.equal((portfolio.match(/class="card creation-card/g) || []).length, featured);
+assert.equal(list.length, featured);
+assert.equal(list.find(x => x.slug === 'turflane').url, 'https://www.turflane.com/');
+const publicCatalog = read('agora/data/creations.json');
+for (const rate of ['$497', '$2,500', '$5,000', '$4,000', '$6,500', '$10,000']) {
+  for (const surface of [portfolio, publicCatalog]) assert.ok(surface.includes(rate), rate);
+}
+for (const surface of [portfolio, publicCatalog, read('llms.txt')]) {
+  assert.match(surface, /Turflane/);
+  assert.doesNotMatch(surface, /a marketing company (?:I )?co-founded/i);
+}

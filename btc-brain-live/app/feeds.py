@@ -1,6 +1,8 @@
 """Read-only public market data (GET only, no keys).
-OKX BTC-USDT-SWAP: 1h/15m/4H(utc)/1D(utc) trade candles, 1h mark candles, funding history + current, 1h OI, 1h taker volume, ticker.
-Coinbase BTC-USD: ticker + 1h candles (spot cross-check). Writes DATA_DIR/market/*.csv + snapshot.json."""
+OKX BTC-USDT-SWAP: 1h/15m/4H(utc)/1D(utc) trade candles, 1h + 15m mark candles, funding history + current,
+1h/15m OI, 1h/15m taker volume, ticker.
+Coinbase BTC-USD: ticker + 1h candles (spot cross-check). Writes DATA_DIR/market/*.csv + snapshot.json.
+15m OI/taker history is accumulated locally because OKX rubik keeps only ~100 rows (~25h)."""
 import os
 import pandas as pd
 from .common import http_json, iso_utc, iso_et, now_ms, write_json, dpath
@@ -107,6 +109,36 @@ def fetch(save=True):
     cbk["t"] = cbk.ts.astype("int64") * 1000
     checks["coinbase_1h_candles"] = {"http": st, "rows": len(cbk)}
 
+    # Additive S1 feeds. Failures are warnings so the 1h/4h pipeline is never blocked.
+    warnings = []
+    frames["mk15"] = pd.DataFrame(columns=["t", "mo", "mh", "ml", "mc", "confirm"])
+    frames["oi15"] = pd.DataFrame(columns=["t", "oi_contracts", "oi", "oi_usd"])
+    frames["tv15"] = pd.DataFrame(columns=["t", "taker_sell", "taker_buy"])
+    try:
+        st, rows = okx_pages("/api/v5/market/history-mark-price-candles", {"instId": INST, "bar": "15m"},
+                             DATA["history_15m_bars"])
+        frames["mk15"] = candles_df(rows, mark=True)
+        checks["okx_15m_mark_candles"] = {"http": st, "rows": len(frames["mk15"])}
+    except Exception as e:  # noqa
+        warnings.append(f"okx_15m_mark_candles: {e!r}")
+    for key, endpoint, cols in [
+        ("oi15", "/api/v5/rubik/stat/contracts/open-interest-history", ["t", "oi_contracts", "oi", "oi_usd"]),
+        ("tv15", "/api/v5/rubik/stat/taker-volume-contract", ["t", "taker_sell", "taker_buy"]),
+    ]:
+        try:
+            st, js = http_json(f"{OKX}{endpoint}?instId={INST}&period=15m&limit=100")
+            new = pd.DataFrame(js["data"], columns=cols).astype(float)
+            new["t"] = new.t.astype("int64")
+            frames[key] = _accumulate(key, new)
+            checks[f"okx_{key}"] = {"http": st, "rows": len(frames[key]),
+                                    "first": iso_utc(int(frames[key].t.min())) if len(frames[key]) else None,
+                                    "last": iso_utc(int(frames[key].t.max())) if len(frames[key]) else None}
+        except Exception as e:  # noqa
+            warnings.append(f"okx_{key}: {e!r}")
+            frames[key] = _accumulate(key, frames[key])
+    if len(frames["c15"]) < 96 * 15:
+        warnings.append(f"15m history short for S1 time-of-day volume median ({len(frames['c15'])} bars)")
+
     c1h = frames["c1h"]
     conf1h = c1h[c1h.confirm == 1]
     check_series(conf1h, H, "okx_1h", problems)
@@ -138,12 +170,30 @@ def fetch(save=True):
                    "last_closed_1h_close": float(conf1h.close.iloc[-1]),
                    "last_closed_1h_vs_coinbase_close_bps": None if cb_diff is None else round(cb_diff, 2)},
         "funding": current_funding,
+        "warnings": warnings,
     }
     if save:
         for k, df in frames.items():
             df.to_csv(dpath("market", f"{k}.csv"), index=False)
         write_json(dpath("market", "snapshot.json"), snap)
     return frames, snap
+
+
+def _accumulate(name, new):
+    """Merge newly fetched 15m OI/taker rows with the locally accumulated CSV (OKX rubik keeps ~25h)."""
+    p = dpath("market", f"{name}.csv")
+    if os.path.exists(p) and os.path.getsize(p) > 0:
+        try:
+            old = pd.read_csv(p)
+            if len(old):
+                new = pd.concat([old, new], ignore_index=True)
+        except (pd.errors.EmptyDataError, ValueError):
+            pass
+    if new is None or not len(new):
+        return new if new is not None else pd.DataFrame()
+    new = new.copy()
+    new["t"] = new.t.astype("int64")
+    return new.drop_duplicates("t", keep="last").sort_values("t").reset_index(drop=True)
 
 
 def load_frames():
@@ -153,4 +203,7 @@ def load_frames():
         if not os.path.exists(p):
             return None
         out[k] = pd.read_csv(p)
+    for k in ["mk15", "oi15", "tv15"]:
+        p = dpath("market", f"{k}.csv")
+        out[k] = pd.read_csv(p) if os.path.exists(p) else None
     return out

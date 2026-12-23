@@ -1,5 +1,5 @@
 {
-  "seed_version": "2026-12-23.1",
+  "seed_version": "2026-12-23.2",
   "description": "BTC Brain Research & Strategy Changelog. Seed entries are backfilled from verified files on the research box; runtime entries (source=runtime) are appended automatically by btc-brain-live.",
   "promotion_gate": ">= 100 live resolved paper trades AND bootstrap 95% CI lower bound > 0 bps; leverage cap liq_buffer >= 2x stop, default 5x, max 10x",
   "entries": [
@@ -153,6 +153,33 @@
       "verdict": "Live forward test started; all strategies paper-hypothesis.",
       "files": [
         "btc-brain-live/"
+      ]
+    },
+    {
+      "id": "cl-008-s1-15m-liq-sweep",
+      "date": "2026-12-23T01:45:00Z",
+      "type": "strategy_added",
+      "source": "seed",
+      "title": "S1_15m_liq_sweep_3r added as the 5th paper-hypothesis strategy",
+      "summary": "Added S1_15m_liq_sweep_3r as the 5th paper-hypothesis strategy on btc-brain-live: 15m 24h liquidation-sweep reversal (prior 24h extreme swept and reclaimed, time-of-day volume >= 2x, 15m OI drop >= 0.3%, taker imbalance in the reversal direction), structural stop beyond the sweep wick (floor 0.30%), 3R target, 24h time stop. Default 5x paper leverage with liq buffer >= 2x stop. Paper only: public OKX/Coinbase GET endpoints, zero live orders.",
+      "details": {
+        "strategy": "S1_15m_liq_sweep_3r",
+        "timeframe": "15m",
+        "tier": "paper-hypothesis",
+        "default_leverage": 5,
+        "live_orders_enabled": false,
+        "strategies": [
+          "A1_comp_trail",
+          "A2_trend_comp_trail",
+          "D2_funding_trend_3r",
+          "F1_4h_short_bear",
+          "S1_15m_liq_sweep_3r"
+        ]
+      },
+      "verdict": "Forward paper test only; promotion gate unchanged.",
+      "files": [
+        "btc-brain-live/",
+        "/workspace/btc-research/hires/REPORT.md"
       ]
     }
   ]

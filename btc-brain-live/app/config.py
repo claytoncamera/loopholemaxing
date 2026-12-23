@@ -31,7 +31,7 @@ def _int_env(name, default):
 
 DATA = {
     "history_1h_bars": _int_env("HISTORY_1H_BARS", 2400),
-    "history_15m_bars": _int_env("HISTORY_15M_BARS", 1200),
+    "history_15m_bars": _int_env("HISTORY_15M_BARS", 5000),
     "history_4h_bars": _int_env("HISTORY_4H_BARS", 500),
     "history_1d_bars": _int_env("HISTORY_1D_BARS", 300),
     "max_staleness_min": 75,
@@ -42,6 +42,7 @@ CYCLE_SECONDS = _int_env("CYCLE_SECONDS", 900)
 ENTRY_ZONE_BPS = 10
 CATCHUP_MAX_BARS_1H = 72
 CATCHUP_MAX_BARS_4H = 18
+CATCHUP_MAX_BARS_15M = 288  # 72h of 15m bars, matching the 1h catch-up window
 MODE = "phase1_alert_only_paper_test"
 INSTRUMENT = "OKX BTC-USDT-SWAP (signal/perp, public REST) + Coinbase BTC-USD (spot cross-check)"
 
@@ -92,6 +93,22 @@ STRATEGIES = [
                                  "ret_1x_pct": 14.4, "dd_1x_pct": 4.8, "ret_5x_pct": 84.0, "dd_5x_pct": 22.3,
                                  "ret_10x_pct": 190.5, "dd_10x_pct": 40.8, "liquidations": 0},
                          "verdict": "strongest v2 paper-hypothesis; OOS CI crosses 0; OOS window was a -34% bear market (directional tailwind)"},
+    },
+    {
+        "id": "S1_15m_liq_sweep_3r", "version": "15m-v1", "enabled": True, "timeframe": "15m", "tier": "paper-hypothesis",
+        "rule": "s1_liq_sweep_15m",
+        "params": {"lookback_h": 24, "vol_mult": 2.0, "oi_drop": 0.003, "trend_filter": False},
+        "exit": {"type": "fixed_r", "tp_r": 3.0, "trail_atr": None, "max_hold_h": 24,
+                 "stop_floor_pct": 0.30, "max_risk_pct": 5.0},
+        "description": ("15m 24h liquidation-sweep reversal: sweep of the prior 24h extreme that closes back inside, "
+                        "CLV confirmation, time-of-day volume >= 2x, 15m OI drop >= 0.3%, taker imbalance in the reversal direction; "
+                        "structural stop beyond the sweep wick (floor 0.30%), 3R target, 24h time stop; "
+                        "5x default paper leverage (liq buffer >= 2x stop)."),
+        "backtest_ref": "S1_sweep_N24h_V2.0_oid0.003_none fix3R",
+        "oos_evidence": {"source": "/workspace/btc-research/hires (Binance USDT-M 15m; OOS 2026-04-01..2026-12-21)",
+                         "train": {"n": 38, "exp_bps": 71.9}, "val": {"n": 15, "exp_bps": 74.0},
+                         "oos": {"n": 24, "win": 33.3, "pf": 1.35, "exp_bps": 20.2, "ci95_bps": [-41.0, 92.2]},
+                         "verdict": "only 15m passer with OOS exp>0 and n>=24; driven by one +532 bps trade; CI includes 0; paper-hypothesis"},
     },
 ]
 

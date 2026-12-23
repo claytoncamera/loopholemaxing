@@ -1,6 +1,6 @@
 # btc-brain-live
 
-24/7 **alert-only / paper-test** engine for BTC Brain. FastAPI + async scheduler that re-evaluates four pre-registered
+24/7 **alert-only / paper-test** engine for BTC Brain. FastAPI + async scheduler that re-evaluates five pre-registered
 strategies every 15 minutes on public market data and records every alert, fill and outcome as a **paper** trade.
 
 **No live trading.** No exchange API keys, no order endpoints, GET-only public data (OKX BTC-USDT-SWAP + Coinbase BTC-USD).
@@ -12,10 +12,11 @@ strategies every 15 minutes on public market data and records every alert, fill 
 | A2_trend_comp_trail | 1h | A1 + EMA50/200 trend filter | n=27, +36.0 bps, CI [-55, 153] |
 | D2_funding_trend_3r | 1h | funding 90d pct extreme contrarian + trend, 3R | n=20, +53.3 bps |
 | F1_4h_short_bear | 4h | daily bear + 4h RSI>55 -> maker sell limit +0.5 ATR, 1 ATR stop, 1.5R maker TP, 72h | n=26, 57.7% win, PF 2.08, +53.2 bps, CI [-9.2, 112.5] |
+| S1_15m_liq_sweep_3r | 15m | 24h liquidation-sweep reclaim/reject, >=2x TOD volume, 0.3% OI drop, 3R | n=24, 33.3% win, PF 1.35, +20.2 bps, CI [-41.0, 92.2] |
 
 **Promotion gate:** >= 100 live resolved paper trades AND bootstrap 95% CI lower bound of net expectancy > 0 bps.
 **Leverage cap:** largest integer <= 5x (max 10x) with liquidation buffer >= 2x stop distance.
-Costs: 1h = 10 bps RT fee + 5 bps RT slippage + actual OKX funding; F1 = maker 2 bps/side, stop/time exits 7.5 bps (taker+slip), actual funding.
+Costs: 1h and S1 = 10 bps RT fee + 5 bps RT slippage + actual OKX funding; F1 = maker 2 bps/side, stop/time exits 7.5 bps (taker+slip), actual funding.
 F1 fills are strict: the limit can only fill on 15m bars that open after the alert was issued.
 
 `verification/parity_f1_v2.py` replays F1 through this engine on the v2 research dataset: 26/26 OOS signals match, +53.17 bps both sides

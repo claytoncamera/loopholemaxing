@@ -26,7 +26,7 @@ def client(data_dir):
 
 
 ENDPOINTS = ["/api/health", "/api/signal", "/api/paper-ledger", "/api/changelog", "/api/research-runs", "/api/forward-oos",
-             "/api/config", "/api/cycles", "/"]
+             "/api/config", "/api/cycles", "/api/shadow", "/"]
 
 
 # ------------------------------------------------------------------ endpoints
@@ -101,11 +101,16 @@ def _seed(name):
 def test_seed_changelog_integrity():
     c = _seed("changelog.json")
     ids = [e["id"] for e in c["entries"]]
-    assert len(ids) == len(set(ids)) == 8
+    assert len(ids) == len(set(ids)) == 9
     dates = [e["date"] for e in c["entries"]]
     assert dates == sorted(dates), "seed changelog must be chronological"
-    for key in ["autopsy", "1h-oos", "local-mac", "phase1", "5m15m", "v2-684", "btc-brain-live", "s1-15m"]:
+    for key in ["autopsy", "1h-oos", "local-mac", "phase1", "5m15m", "v2-684", "btc-brain-live", "s1-15m", "shadow-trackers"]:
         assert any(key in i for i in ids), key
+    sh = next(e for e in c["entries"] if e["id"] == "cl-009-shadow-trackers")
+    assert "tsmom14_daily_voltarget" in sh["summary"] and "meta_c_shadow" in sh["summary"] and "trend_tbills_shadow" in sh["summary"]
+    assert "n=157" in sh["summary"] and "-2.7 bps" in sh["summary"] and "n=17" in sh["summary"] and "-39.3 bps" in sh["summary"]
+    assert "1.23" in sh["summary"] and "23.2%" in sh["summary"]
+    assert sh["details"]["live_orders_enabled"] is False and sh["details"]["trend_tbills_f1_weight"] == 0.0
     s1 = next(e for e in c["entries"] if "s1-15m" in e["id"])
     assert "S1_15m_liq_sweep_3r" in s1["title"] and "5th" in s1["title"]
     assert s1["details"]["tier"] == "paper-hypothesis" and s1["details"]["live_orders_enabled"] is False
@@ -152,7 +157,7 @@ def test_seed_merge_preserves_runtime(data_dir):
     live["entries"] = [e for e in live["entries"] if e["id"] != "cl-007-btc-brain-live-launch"]  # simulate an older seed
     write_json(str(data_dir / "changelog.json"), live)
     rep = sync_seeds()
-    assert rep["changelog.json"] == {"action": "merged", "added": 1, "entries": 9}
+    assert rep["changelog.json"] == {"action": "merged", "added": 1, "entries": 10}
     ids = [e["id"] for e in read_json(str(data_dir / "changelog.json"))["entries"]]
     assert "auto-test-1" in ids and "cl-007-btc-brain-live-launch" in ids
 
@@ -298,6 +303,11 @@ def test_live_market_cycle(client, data_dir):
     for a in led["open_alerts"]:
         assert a["paper_only"] is True and a["tier"] == "paper-hypothesis" and a["liq_buffer_pct"] >= 2 * a["sl_pct"] - 1e-9
     assert client.get("/api/cycles").json()["n_total"] == 1
+    sh = client.get("/api/shadow").json()
+    assert sh["paper_only"] is True and sh["live_orders_enabled"] is False
+    assert sh["summary"]["tsmom14_daily_voltarget"]["status"] == "paper-hypothesis/shadow-only"
+    assert sh["summary"]["trend_tbills_shadow"]["f1_exposure"] == 0.0
+    assert (data_dir / "shadow.json").exists() and (data_dir / "shadow_daily.jsonl").exists()
     for f in ["c1h", "c15", "c4h", "c1d", "mk", "fund", "oi", "tv", "mk15", "oi15", "tv15"]:
         assert (data_dir / "market" / f"{f}.csv").exists()
     # second cycle is idempotent: no duplicate alerts for the same bars

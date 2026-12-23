@@ -1,5 +1,5 @@
 {
-  "seed_version": "2026-12-23.2",
+  "seed_version": "2026-12-23.3",
   "description": "BTC Brain Research & Strategy Changelog. Seed entries are backfilled from verified files on the research box; runtime entries (source=runtime) are appended automatically by btc-brain-live.",
   "promotion_gate": ">= 100 live resolved paper trades AND bootstrap 95% CI lower bound > 0 bps; leverage cap liq_buffer >= 2x stop, default 5x, max 10x",
   "entries": [
@@ -180,6 +180,48 @@
       "files": [
         "btc-brain-live/",
         "/workspace/btc-research/hires/REPORT.md"
+      ]
+    },
+    {
+      "id": "cl-009-shadow-trackers",
+      "date": "2026-12-23T04:10:00Z",
+      "type": "shadow_trackers",
+      "source": "seed",
+      "title": "Phase 1 paper shadow trackers mirrored onto btc-brain-live (tsmom14, Meta C, Trend+T-bills)",
+      "summary": "Mirrored the Phase 1 paper shadow trackers onto btc-brain-live as shadow-only sleeves: tsmom14_daily_voltarget (daily 00:00 UTC Coinbase/OKX close, 14d return sign, 20d realized vol, target exposure min(3.0, 0.30/rv20), 3.2 bps BIP fee, 4.2% fixed T-bill APR), meta_c_shadow (BTC vs 200d SMA: bear 40% trend / 40% F1 capped at 3.9x BIP / 20% T-bills; bull 60% / 0% / 40%), and trend_tbills_shadow with no F1 (bear 40% trend / 0% F1 / 60% T-bills; bull 60% / 0% / 40%). Zero-risk metadata tags (shadow_f1_2r_tp, is_weekday, in_f1_top12_utc_hours, qqq_above_sma50, mstr_premium_z) fall back to null on timeout so external hiccups never fail a cycle. Honest pre-2024 F1 OOS: rebuilt F1 lost money before its Aug 2024 design window (2020-2023 n=157, -2.7 bps/trade; Jan-Jul 2024 n=17, -39.3 bps/trade). Over 2020-2026 Trend+T-bills (no F1) had higher 7-yr Sharpe 1.23 vs 0.81-1.18 and lower DD 23.2% vs 31.9-51.2%. Paper only: public GET market data, zero live orders.",
+      "details": {
+        "sleeves": [
+          "tsmom14_daily_voltarget",
+          "meta_c_shadow",
+          "trend_tbills_shadow"
+        ],
+        "trend_tbills_f1_weight": 0.0,
+        "tbill_apr": 0.042,
+        "fee_bps_side": 3.2,
+        "meta_c": {
+          "bear": {"trend": 0.4, "f1": 0.4, "cash": 0.2},
+          "bull": {"trend": 0.6, "f1": 0.0, "cash": 0.4},
+          "f1_lev_cap": 3.9
+        },
+        "trend_tbills": {
+          "bear": {"trend": 0.4, "f1": 0.0, "cash": 0.6},
+          "bull": {"trend": 0.6, "f1": 0.0, "cash": 0.4}
+        },
+        "f1_pre_2024_oos": {
+          "y2020_2023": {"n": 157, "exp_bps": -2.7},
+          "jan_jul_2024": {"n": 17, "exp_bps": -39.3}
+        },
+        "trend_tbills_7y": {"sharpe": 1.23, "max_dd_pct": 23.2},
+        "meta_c_7y_sharpe_range": [0.81, 1.18],
+        "meta_c_7y_dd_range_pct": [31.9, 51.2],
+        "tier": "paper-hypothesis/shadow-only",
+        "live_orders_enabled": false,
+        "paper_only": true
+      },
+      "verdict": "Track both Meta C and Trend+T-bills shadows. Do not treat Meta C's 2026 result as expected return. F1 remains a paper-hypothesis with a negative pre-2024 OOS record.",
+      "files": [
+        "btc-brain-live/",
+        "/workspace/btc-research/v5/META_C_OOS_VERIFICATION.md"
       ]
     }
   ]

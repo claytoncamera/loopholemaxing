@@ -8,7 +8,8 @@ from .common import data_dir, dpath, read_json, read_jsonl
 from .config import STRATEGIES, PROMOTION_GATE, public_config
 from .engine import summarize, forward_oos
 from .seed import sync_seeds
-from . import scheduler
+from . import scheduler, shadow
+from .config import SHADOW
 
 ALLOW_ORIGIN_REGEX = (r"^(https://(www\.)?loopholemaxing\.com|https://claytoncamera\.github\.io"
                       r"|http://localhost(:\d+)?|http://127\.0\.0\.1(:\d+)?)$")
@@ -39,7 +40,7 @@ def _ledger():
 def root():
     return {"service": "btc-brain-live", "version": __version__, "paper_only": True,
             "endpoints": ["/api/health", "/api/signal", "/api/paper-ledger", "/api/changelog", "/api/research-runs",
-                          "/api/forward-oos", "/api/config", "/api/cycles"]}
+                          "/api/forward-oos", "/api/config", "/api/cycles", "/api/shadow"]}
 
 
 @app.get("/api/health")
@@ -57,10 +58,12 @@ def health():
 def signal():
     sig = read_json(dpath("ledger", "latest_signal.json"))
     if not sig:
-        return {"status": "warming_up", "paper_only": True, "message": "first market cycle still running",
+        return {"status": "warming_up", "paper_only": True, "live_orders_enabled": False,
+                "message": "first market cycle still running",
                 "strategies": {x["id"]: {"tier": "paper-hypothesis", "timeframe": x["timeframe"], "status": "warming_up",
-                                         "description": x["description"]} for x in STRATEGIES}}
-    return {"status": "ok", **sig}
+                                         "description": x["description"]} for x in STRATEGIES},
+                "shadow": shadow.concise_summary()}
+    return {"status": "ok", "live_orders_enabled": False, **sig, "shadow": sig.get("shadow") or shadow.concise_summary()}
 
 
 @app.get("/api/paper-ledger")
@@ -75,7 +78,8 @@ def paper_ledger(limit: int = Query(50, ge=1, le=500)):
             "summary": {"n": summ["pooled"]["n"], "win_rate_pct": summ["pooled"]["win_rate_pct"],
                         "expectancy_bps": summ["pooled"]["expectancy_bps"], "max_dd_pct": summ["pooled"]["max_dd_unlevered_pct"],
                         "promotion_gate_progress": summ["pooled"]["promotion_gate"], "totals": summ["totals"]},
-            "strategies": summ["strategies"], "ledger_started_utc": (read_json(dpath("ledger", "state.json"), {}) or {}).get("ledger_started_utc")}
+            "strategies": summ["strategies"], "ledger_started_utc": (read_json(dpath("ledger", "state.json"), {}) or {}).get("ledger_started_utc"),
+            "shadow": shadow.concise_summary(), "live_orders_enabled": False}
 
 
 @app.get("/api/changelog")
@@ -105,3 +109,14 @@ def config():
 def cycles(limit: int = Query(96, ge=1, le=2000)):
     rows = read_jsonl(dpath("ledger", "cycles.jsonl"))
     return {"n_total": len(rows), "cycles": rows[-limit:][::-1]}
+
+
+@app.get("/api/shadow")
+def shadow_state():
+    """Read-only paper shadow trackers. Never places orders."""
+    st = shadow.load_state()
+    daily = read_jsonl(dpath("shadow_daily.jsonl"))
+    return {"paper_only": True, "live_orders_enabled": False, "status": "paper-hypothesis/shadow-only",
+            "updated_at_utc": st.get("updated_at_utc"), "summary": shadow.summary(st),
+            "config": SHADOW, "n_daily_rows": len(daily), "recent_daily": daily[-14:][::-1],
+            "macro": st.get("macro"), "pending_f1_2r": len(st.get("pending_f1_2r") or [])}

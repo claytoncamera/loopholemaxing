@@ -22,13 +22,24 @@ F1 fills are strict: the limit can only fill on 15m bars that open after the ale
 `verification/parity_f1_v2.py` replays F1 through this engine on the v2 research dataset: 26/26 OOS signals match, +53.17 bps both sides
 (max per-trade diff 0.005 bps).
 
+## Shadow trackers (paper-hypothesis / shadow-only)
+Daily sleeves, marked after 00:00 UTC on closed Coinbase BTC-USD daily closes (OKX 1Dutc fallback). Never orders.
+| id | rule |
+|---|---|
+| `tsmom14_daily_voltarget` | 14d-return sign x min(3, 0.30/rv20), 10% rebalance band, 3.2 bps/side, funding, 4.2% T-bill on idle |
+| `meta_c_shadow` | prev close BTC<SMA200: 40 trend / 40 F1 / 20 T-bill; else 60 / 0 / 40. F1 at min(lev, 3.9x) |
+| `trend_tbills_shadow` | Trend + T-bills, NO F1: bear 40/0/60, bull 60/0/40 |
+
+Zero-risk tags on alerts/resolutions: `shadow_f1_2r_tp`, `is_weekday`, `in_f1_top12_utc_hours`, `qqq_above_sma50`, `mstr_premium_z` (timeout/fallback `null`).
+Honest F1 note: rebuilt F1 lost money before Aug 2024 (2020-2023 n=157 -2.7 bps; Jan-Jul 2024 n=17 -39.3 bps). 2020-2026 Trend+T-bills Sharpe 1.23 / DD 23.2% vs Meta C 0.81-1.18 / 31.9-51.2%.
+
 ## API (GET only, CORS: loopholemaxing.com, www, claytoncamera.github.io, localhost)
-`/api/health` `/api/signal` `/api/paper-ledger` `/api/changelog` `/api/research-runs` `/api/forward-oos` `/api/config` `/api/cycles`
+`/api/health` `/api/signal` `/api/paper-ledger` `/api/changelog` `/api/research-runs` `/api/forward-oos` `/api/config` `/api/cycles` `/api/shadow`
 
 ## Data
 `DATA_DIR` (Railway volume at `/data`; falls back to `./data`): `ledger/alerts.jsonl`, `ledger/resolutions.jsonl` (append-only),
 `ledger/summary.json`, `ledger/latest_signal.json`, `ledger/forward_oos.json`, `ledger/cycles.jsonl`, `market/*.csv`,
-`changelog.json`, `research_runs.json`. Seeds in `seed/` are copied on first start and merged by id afterwards (runtime entries are never overwritten).
+`changelog.json`, `research_runs.json`, `shadow.json`, `shadow_daily.jsonl`, `shadow_f1_2r.jsonl`. Seeds in `seed/` are copied on first start and merged by id afterwards (runtime entries are never overwritten).
 The engine auto-appends changelog entries on resolved-trade milestones (1/10/25/50/100) and tier changes.
 
 ## Run

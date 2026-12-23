@@ -18,6 +18,25 @@ def run_once():
     prev = read_json(dpath("ledger", "summary.json"), {}) or {}
     frames, snap = feeds.fetch(save=True)
     out = engine.run_cycle(frames, snap)
+    try:
+        from . import shadow
+        sh = shadow.run(shadow.runtime_cfg(), frames=frames)
+    except Exception as e:  # noqa - shadow failures never fail the cycle
+        sh = {"ok": False, "error": repr(e)[:300], "notify": False, "messages": []}
+    try:
+        from .common import write_json
+        summ = dict(out["summary"])
+        if isinstance(sh.get("summary"), dict):
+            summ["shadow"] = sh["summary"]
+            write_json(dpath("ledger", "summary.json"), summ)
+        sig = dict(out["signal"])
+        sig["shadow"] = shadow.concise_summary()
+        write_json(dpath("ledger", "latest_signal.json"), sig)
+        out["signal"] = sig
+        out["summary"] = summ
+    except Exception:  # noqa
+        pass
+    out["shadow"] = {k: sh.get(k) for k in ("ok", "summary", "new_daily_rows", "daily_source", "notes", "error", "f1_2r_resolved") if k in sh}
     _milestones(prev, out["summary"])
     rec = {"t": iso_utc(t0), "secs": round((now_ms() - t0) / 1000, 1), "ok": True, "data_ok": snap["ok"],
            "price": snap["prices"]["okx_perp_last"], "new_alerts": [a["alert_id"] for a in out["new_alerts"]],

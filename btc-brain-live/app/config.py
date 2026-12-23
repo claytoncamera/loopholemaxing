@@ -46,6 +46,40 @@ CATCHUP_MAX_BARS_15M = 288  # 72h of 15m bars, matching the 1h catch-up window
 MODE = "phase1_alert_only_paper_test"
 INSTRUMENT = "OKX BTC-USDT-SWAP (signal/perp, public REST) + Coinbase BTC-USD (spot cross-check)"
 
+# SHADOW-ONLY paper trackers. Never orders. Weights match Phase 1 research (v5 verify_meta_c_oos.py).
+SHADOW = {
+    "enabled": True,
+    "start_equity": 10000.0,
+    "lookback_days": 14,
+    "rv_days": 20,
+    "sma_days": 200,
+    "target_vol": 0.3,
+    "max_exposure": 3.0,
+    "rebalance_band": 0.1,
+    "fee_bps_side": 3.2,
+    "tbill_apr": 0.042,
+    "tbill_note": "assumed constant T-bill yield (3m ^IRX ~4.2%); override in config.shadow.tbill_apr",
+    "meta_c": {
+        "bear": {"trend": 0.4, "f1": 0.4, "cash": 0.2},
+        "bull": {"trend": 0.6, "f1": 0.0, "cash": 0.4},
+        "f1_lev_cap": 3.9,
+    },
+    "trend_tbills": {
+        "bear": {"trend": 0.4, "f1": 0.0, "cash": 0.6},
+        "bull": {"trend": 0.6, "f1": 0.0, "cash": 0.4},
+    },
+    "catchup_max_days": 10,
+    "http_timeout_s": 8,
+    "f1_shadow_tp_r": 2.0,
+    "note": "SHADOW-ONLY paper trackers (tsmom14_daily_voltarget, meta_c_shadow, trend_tbills_shadow = Trend+T-bills no F1, F1 2R + time/macro tags). notify only on daily regime/direction flip. Never orders.",
+    "paths": {
+        "state": "shadow.json",
+        "daily": "shadow_daily.jsonl",
+        "f1_2r": "shadow_f1_2r.jsonl",
+    },
+    "research_ref": "/workspace/btc-research/v5/META_C_OOS_VERIFICATION.md",
+}
+
 STRATEGIES = [
     {
         "id": "A1_comp_trail", "version": "1h-v1", "enabled": True, "timeframe": "1h", "tier": "paper-hypothesis",
@@ -114,6 +148,6 @@ STRATEGIES = [
 
 
 def public_config():
-    return {"mode": MODE, "live_orders_enabled": False, "instrument": INSTRUMENT, "promotion_gate": PROMOTION_GATE,
+    return {"mode": MODE, "live_orders_enabled": False, "paper_only": True, "instrument": INSTRUMENT, "promotion_gate": PROMOTION_GATE,
             "leverage": LEVERAGE, "cost_model_1h": COST_MODEL_1H, "cost_model_maker": COST_MODEL_MAKER,
-            "cycle_seconds": CYCLE_SECONDS, "strategies": STRATEGIES}
+            "cycle_seconds": CYCLE_SECONDS, "strategies": STRATEGIES, "shadow": SHADOW}

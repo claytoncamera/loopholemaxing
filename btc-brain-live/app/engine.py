@@ -622,6 +622,11 @@ def run_cycle(frames, snap):
             r = simulate_1h(a, d1, fund)
         if r:
             new_res.append(r)
+    try:
+        from .shadow import tag_resolutions, runtime_cfg
+        tag_resolutions(new_res, alerts, runtime_cfg(), p15=q15, fund=fund)
+    except Exception:  # noqa - shadow tags must never fail a cycle
+        pass
     append_jsonl(P("resolutions.jsonl"), new_res)
     resolutions += new_res
     res_by_id = {r["alert_id"]: r for r in resolutions}
@@ -678,6 +683,11 @@ def run_cycle(frames, snap):
                     continue  # limit window already over (service was down) - never issue stale maker alerts
                 a = make_alert_f1(st, a4, int(i), resolutions)
             new_al.append(a); existing.add((st["id"], bt))
+    try:
+        from .shadow import tag_alerts
+        tag_alerts(new_al)
+    except Exception:  # noqa - shadow tags must never fail a cycle
+        pass
     append_jsonl(P("alerts.jsonl"), new_al)
     alerts += new_al
     state["last_eval_1h_ms"] = latest_1h

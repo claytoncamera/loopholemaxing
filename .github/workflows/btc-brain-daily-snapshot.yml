@@ -1,0 +1,72 @@
+name: BTC Brain Live Daily Snapshot
+
+# Daily backup of the btc-brain-live Railway API (paper-only engine) to the
+# dedicated data branch btc-brain-data, so main stays clean (1 commit/day on
+# the data branch instead of 24+/day on main). The btc-brain page reads
+# snapshots/latest/*.json from this branch as its fallback when the live API
+# is unreachable. GET-only: no secrets beyond the built-in GITHUB_TOKEN, no exchange keys.
+
+on:
+  schedule:
+    - cron: '0 5 * * *'   # 05:00 UTC daily (midnight ET in winter)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-brain-data-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: ${{ vars.BTC_BRAIN_LIVE_URL || 'https://btc-brain-live-production.up.railway.app' }}
+    steps:
+      - name: Check out data branch (create orphan on first run)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git init -q work && cd work
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads origin btc-brain-data >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin btc-brain-data
+            git checkout -q -b btc-brain-data FETCH_HEAD
+          else
+            git checkout -q --orphan btc-brain-data
+            printf '# btc-brain-data\n\nDaily snapshots of the btc-brain-live paper-hypothesis API (paper only). Written by .github/workflows/btc-brain-daily-snapshot.yml on main.\n' > README.md
+          fi
+
+      - name: Fetch API endpoints
+        run: |
+          set -euo pipefail
+          cd work
+          DAY="$(date -u +%Y-%m-%d)"
+          mkdir -p "snapshots/$DAY" snapshots/latest
+          for ep in health signal paper-ledger changelog research-runs forward-oos; do
+            code=$(curl -sS -m 60 --retry 4 --retry-delay 15 --retry-all-errors -o "/tmp/$ep.json" -w '%{http_code}' "$API/api/$ep")
+            if [ "$code" != "200" ]; then echo "::error::$ep returned HTTP $code"; exit 1; fi
+            python3 -c "import json,sys; json.load(open('/tmp/$ep.json'))" || { echo "::error::$ep is not valid JSON"; exit 1; }
+            cp "/tmp/$ep.json" "snapshots/$DAY/$ep.json"
+            cp "/tmp/$ep.json" "snapshots/latest/$ep.json"
+          done
+          python3 - <<'PY'
+          import json, os
+          days = sorted(d for d in os.listdir("snapshots") if d not in ("latest", "index.json"))
+          json.dump({"days": days, "latest": days[-1] if days else None}, open("snapshots/index.json", "w"), indent=2)
+          PY
+
+      - name: Commit and push to btc-brain-data
+        run: |
+          set -euo pipefail
+          cd work
+          git config user.name "btc-brain-snapshot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "snapshot: btc-brain-live $(date -u +%Y-%m-%dT%H:%MZ) (paper only)"
+          git push -q origin btc-brain-data

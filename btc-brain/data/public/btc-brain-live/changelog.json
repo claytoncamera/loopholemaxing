@@ -1,0 +1,159 @@
+{
+  "seed_version": "2026-12-23.1",
+  "description": "BTC Brain Research & Strategy Changelog. Seed entries are backfilled from verified files on the research box; runtime entries (source=runtime) are appended automatically by btc-brain-live.",
+  "promotion_gate": ">= 100 live resolved paper trades AND bootstrap 95% CI lower bound > 0 bps; leverage cap liq_buffer >= 2x stop, default 5x, max 10x",
+  "entries": [
+    {
+      "id": "cl-001-old-ledger-autopsy",
+      "date": "2026-12-22T23:44:00Z",
+      "type": "forensic_audit",
+      "source": "seed",
+      "title": "Old BTC Brain forecast ledger forensic autopsy",
+      "summary": "Joined 8,571 resolved forecasts from the legacy BTC Brain ledger. Directional hit rate 49.7% (Wilson LB 48.7%) vs 55.4% for a naive always-UP call; Brier 0.2502 (coin-flip level). By horizon: 1h 50.2%, 4h 51.0%, 12h 50.5%, 24h 48.0%. Down calls hit 43.5% (n=3,769); bear-regime calls 40.3% (n=2,524).",
+      "details": {
+        "n": 8571,
+        "hit_rate_pct": 49.7,
+        "hit_rate_wilson_lb_pct": 48.7,
+        "always_up_pct": 55.4,
+        "brier": 0.2502,
+        "profit_factor_gross": 1.23,
+        "guard24_24h_drawdown": "v0.3.0-shadow-guard24 24h forecasts overlap (a new 24h call every hour), so one market move is counted ~24x; summed-bps maxDD 10,682 from 2026-09-22T07:00Z to 2026-10-16T12:00Z (n=880, mostly bull-regime UP calls: 210 trades, -11,131 bps). Non-overlapping subsample n=37 maxDD 573.7 bps.",
+        "calibration": "stated p 0.505-0.53 realized 0.43-0.46 (over-confident)"
+      },
+      "verdict": "No directional edge vs always-UP baseline; legacy ledger retired as a signal source.",
+      "files": [
+        "/workspace/btc-audit/",
+        "/workspace/btc-research/autopsy.py",
+        "/workspace/btc-research/autopsy2.py"
+      ]
+    },
+    {
+      "id": "cl-002-1h-oos-study",
+      "date": "2026-12-22T23:46:00Z",
+      "type": "research_run",
+      "source": "seed",
+      "run_id": "rr-1h-104",
+      "title": "1h 104-config out-of-sample study (Binance USDT-M, Aug 2024 - Dec 2026)",
+      "summary": "13 strategy families x 8 stop/exit variants = 104 configs (+1 SMA24 baseline). 10 passed the Train+Val screen (exp > 0 and PF >= 1.1 in both); 1 of 10 positive OOS (A2 compression-breakout+trend trail, OOS n=27, +36.0 bps, CI -55..+153). 0/104 cleared the promotion gate.",
+      "details": {
+        "configs": 104,
+        "passers_train_val": 10,
+        "passers_oos_positive": 1,
+        "passers_oos_gate": 0,
+        "costs": "10 bps RT fee + 5 bps RT slip + actual funding"
+      },
+      "verdict": "0/104 cleared gate. A1/A2/D2 kept only as paper-hypotheses for forward testing.",
+      "files": [
+        "/workspace/btc-research/grid_results.csv",
+        "/workspace/btc-research/bt.py",
+        "/workspace/btc-research/run1.py"
+      ]
+    },
+    {
+      "id": "cl-003-local-mac-audit",
+      "date": "2026-12-23T00:00:00Z",
+      "type": "fleet_audit",
+      "source": "seed",
+      "title": "Local Mac trading fleet read-only audit",
+      "summary": "Read-only listing of trading code across Mac mini (btc-brain-runner, btc_brain_logs, trading_lab, overnight-arb, ftmo-desk, Instinct-brain, loopholemaxing-work, estate-attic-20260710) and MacBook Pro (Crypto.com BOT, BTCC money printer / 2.0, Leveraged Crypto ETF Bot, Rapid Increase TB 001, 01 Trading Bots, Stock Trading Bots, Arbitrage bot, MMS_V8_BRAIN, MMS Signal Service, MMSai-engine); the Travel Mac listing returned no matching trading folders. Per audit rules, zero .env/key/credential files were read.",
+      "details": {
+        "finding": "Reported in the audit session: forward paper/live performance of the legacy bots degraded versus their backtests. Per-bot metrics are not seeded because they are not in a verified box file."
+      },
+      "verdict": "No legacy bot promoted; research restarted from pre-registered OOS studies.",
+      "files": [
+        "/workspace/btc-local-audit/listing.txt",
+        "/workspace/btc-local-audit/listing_all.txt",
+        "/workspace/btc-local-audit/tarlist.txt"
+      ]
+    },
+    {
+      "id": "cl-004-phase1-paper-ledger",
+      "date": "2026-12-23T00:01:41Z",
+      "type": "paper_ledger_launch",
+      "source": "seed",
+      "title": "Phase 1 Alert-Only Paper Ledger launched (hourly routine on the research box)",
+      "summary": "Alert-only paper ledger started on OKX BTC-USDT-SWAP public data with A1_comp_trail, A2_trend_comp_trail and D2_funding_trend_3r. Every alert is tier paper-hypothesis; promotion requires >= 100 resolved forward paper trades with bootstrap 95% CI lower bound > 0 bps. Leverage: largest integer <= 5x (max 10x) with liq buffer >= 2x stop.",
+      "details": {
+        "strategies": [
+          "A1_comp_trail",
+          "A2_trend_comp_trail",
+          "D2_funding_trend_3r"
+        ],
+        "costs": "10 bps RT fee + 5 bps RT slip + actual OKX funding",
+        "live_orders_enabled": false
+      },
+      "verdict": "Running; 0 resolved trades at launch.",
+      "files": [
+        "/workspace/btc-research/paper/README.md",
+        "/workspace/btc-research/paper/config.json"
+      ]
+    },
+    {
+      "id": "cl-005-5m15m-microstructure",
+      "date": "2026-12-23T00:03:53Z",
+      "type": "research_run",
+      "source": "seed",
+      "run_id": "rr-hires-400",
+      "title": "5m/15m microstructure + high-leverage OOS study (400 configs)",
+      "summary": "Session/ORB, elasticity, pre-impulse (taker imbalance, CVD, OI/funding build-up, compression) families on Binance 5m/15m perp + mark + spot klines. 16/400 passed the pre-registered Train+Val screen; pooled OOS of 15m passers -5.2 bps (CI -19.2..+8.9), 5m passers -25.8 bps (CI -38.3..-12.7). Best single: S1 15m N24h V2 oid0.3% fix3R +20.2 bps (CI -41..+92), driven by one +532 bps trade.",
+      "details": {
+        "configs": 400,
+        "passers_train_val": 16,
+        "passers_oos_gate": 0,
+        "costs": "10 bps RT taker + 5 bps RT slip + actual funding; stop floor 0.30%"
+      },
+      "verdict": "0/400 cleared gate; no leverage recommendation from 5m/15m.",
+      "files": [
+        "/workspace/btc-research/hires/REPORT.md",
+        "/workspace/btc-research/hires/grid_all.csv"
+      ]
+    },
+    {
+      "id": "cl-006-v2-684-oos",
+      "date": "2026-12-23T00:24:55Z",
+      "type": "research_run",
+      "source": "seed",
+      "run_id": "rr-v2-684",
+      "title": "v2 684-config pre-registered OOS study (maker fills, 4h/1d, positioning, macro, carry, walk-forward)",
+      "summary": "620 directional (F1 maker pullbacks 192, F2 positioning 128, F3 HTF trend 216, F4 macro/F&G 84) + 64 F5 funding-carry configs, 15m intrabar fills. 17 unique directional passers; signal-clustered pooled OOS n=173 +49.1 bps CI[-23.6,+128.6] (not significant). Static pick chosen on Train+Val only: F1_4h_short_bear_k0.5_s1.0_R1.5_rsi - OOS n=26, win 57.7%, PF 2.08, +53.2 bps CI[-9.2,+112.5]; 1x +14.4% DD 4.8%; 5x +84.0% DD 22.3%; 10x +190.5% DD 40.8%; 0 liquidations; OOS B&H -34.0%. Walk-forward primary (180d, K=3) -1.4% DD 21.0%. F5 carry 2.1-3.1%/yr, DD <= 0.4%.",
+      "details": {
+        "configs": 684,
+        "passers_train_val": 17,
+        "passers_oos_gate": 0,
+        "static_pick": "F1_4h_short_bear_k0.5_s1.0_R1.5_rsi",
+        "stress": "OOS-positive under fill-through +5/+10 bps, taker TP, +10 bps stop slip, taker entry; all CIs include 0"
+      },
+      "verdict": "0/684 cleared gate. F1_4h_short_bear promoted to strongest paper-hypothesis (forward test only). Caveat: OOS window was a -34% bear market.",
+      "files": [
+        "/workspace/btc-research/v2/REPORT.md",
+        "/workspace/btc-research/v2/PREREG.md",
+        "/workspace/btc-research/v2/grid_directional.csv",
+        "/workspace/btc-research/v2/stress_static_pick.csv"
+      ]
+    },
+    {
+      "id": "cl-007-btc-brain-live-launch",
+      "date": "2026-12-23T00:43:57Z",
+      "type": "infrastructure",
+      "source": "seed",
+      "title": "btc-brain-live 24/7 paper-hypothesis API launched (Railway, zero DNS changes)",
+      "summary": "FastAPI + async 15-minute scheduler tracking A1_comp_trail, A2_trend_comp_trail, D2_funding_trend_3r and F1_4h_short_bear on public OKX/Coinbase data, with a persistent /data volume, forward-OOS metrics vs the promotion gate, and this changelog. Daily GitHub snapshot to branch btc-brain-data. Paper only: no exchange keys, no order endpoints.",
+      "details": {
+        "strategies": [
+          "A1_comp_trail",
+          "A2_trend_comp_trail",
+          "D2_funding_trend_3r",
+          "F1_4h_short_bear"
+        ],
+        "cycle_minutes": 15,
+        "default_leverage": 5,
+        "max_leverage": 10,
+        "promotion_gate": ">= 100 live resolved paper trades AND bootstrap 95% CI lower bound > 0 bps; leverage cap liq_buffer >= 2x stop, default 5x, max 10x"
+      },
+      "verdict": "Live forward test started; all strategies paper-hypothesis.",
+      "files": [
+        "btc-brain-live/"
+      ]
+    }
+  ]
+}

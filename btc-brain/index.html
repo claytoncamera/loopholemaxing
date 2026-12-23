@@ -1130,6 +1130,158 @@
 
   <!-- Main Content -->
   <main class="main-content">
+<!-- ===================== BTC-BRAIN-LIVE: 24/7 PAPER-HYPOTHESIS ENGINE =====================
+     Data: https://btc-brain-live-production.up.railway.app/api/* (btc-brain-live/ in this repo, Railway, GET-only).
+     Fallbacks: daily snapshot on branch btc-brain-data (raw.githubusercontent.com), then the bundled seed JSON.
+     Paper only: the service has no exchange keys and no order endpoints. -->
+<section class="chapter" id="live-paper-engine">
+  <div class="chapter-header">
+    <div class="chapter-number" style="color:#f7931a;">LIVE 24/7 PAPER-HYPOTHESIS ENGINE</div>
+    <h2>Phase 1 Paper Ledger, Promotion Gate &amp; Research Changelog</h2>
+    <p class="chapter-desc">A 24/7 engine re-evaluates four pre-registered BTC strategies every 15 minutes on public OKX/Coinbase data and records every alert and outcome as a <b>paper</b> trade. Nothing here is a live order. Every strategy stays a <code>paper-hypothesis</code> until it clears the promotion gate on forward data it was never fitted on. Educational research &mdash; not financial advice.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:#0d1117;border:1px solid #21262d;border-radius:10px;margin-bottom:20px;flex-wrap:wrap;">
+    <span id="bbl-badge" style="font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:1px solid #f7931a;color:#f7931a;font-family:'SF Mono',monospace;">LIVE 24/7 PAPER-HYPOTHESIS ENGINE</span>
+    <div>
+      <div style="font-size:11px;color:#8b949e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;">BTC perp (OKX) / spot (Coinbase)</div>
+      <span id="bbl-price" style="font-size:28px;font-weight:800;font-family:'SF Mono',monospace;color:#f7931a;">&#8212;</span>
+      <span id="bbl-spot" style="font-size:13px;color:#8b949e;font-family:monospace;margin-left:8px;"></span>
+    </div>
+    <div id="bbl-regime" style="font-size:12px;color:#c9d1d9;font-family:monospace;"></div>
+    <div style="margin-left:auto;font-size:11px;color:#8b949e;font-family:monospace;text-align:right;">
+      <div id="bbl-source">source: connecting&hellip;</div>
+      <div id="bbl-updated"></div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;color:#e6edf3;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;">Strategy Signal Status</h3>
+  <div id="bbl-strategies" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:24px;"></div>
+
+  <h3 style="font-size:14px;font-weight:700;color:#e6edf3;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;">Phase 1 Paper Ledger &amp; Promotion Gate</h3>
+  <div style="padding:14px 20px;background:#0d1117;border:1px solid #21262d;border-radius:10px;margin-bottom:12px;">
+    <div style="font-size:12px;color:#8b949e;margin-bottom:8px;">Gate: <b style="color:#e6edf3;">&ge; 100 resolved forward paper trades</b> AND <b style="color:#e6edf3;">bootstrap 95% CI lower bound &gt; 0 bps</b> net of fees, slippage and funding. Leverage cap: liquidation buffer &ge; 2&times; stop distance, default 5&times;, max 10&times;.</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;height:10px;background:#21262d;border-radius:5px;overflow:hidden;"><div id="bbl-gate-bar" style="height:100%;width:0%;background:#f7931a;"></div></div>
+      <span id="bbl-gate-text" style="font-family:monospace;font-size:13px;color:#e6edf3;">0 / 100 resolved</span>
+    </div>
+    <div id="bbl-ledger-stats" style="display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;font-family:monospace;font-size:13px;color:#c9d1d9;"></div>
+  </div>
+  <div style="overflow-x:auto;margin-bottom:24px;">
+    <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:monospace;">
+      <thead><tr style="color:#8b949e;text-align:left;border-bottom:1px solid #21262d;"><th style="padding:6px;">Alert</th><th>Side</th><th>Entry</th><th>Stop</th><th>TP</th><th>Lev</th><th>Liq buffer</th><th>Status / result</th></tr></thead>
+      <tbody id="bbl-alerts"><tr><td colspan="8" style="padding:8px;color:#8b949e;">Loading paper ledger&hellip;</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;color:#e6edf3;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;">OOS Research Runs</h3>
+  <div style="overflow-x:auto;margin-bottom:24px;">
+    <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:monospace;">
+      <thead><tr style="color:#8b949e;text-align:left;border-bottom:1px solid #21262d;"><th style="padding:6px;">Run</th><th>Date (UTC)</th><th>Timeframe</th><th>Configs</th><th>Train+Val pass</th><th>Gate pass</th><th>Best candidate</th><th>Verdict</th></tr></thead>
+      <tbody id="bbl-runs"><tr><td colspan="8" style="padding:8px;color:#8b949e;">Loading research runs&hellip;</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;color:#e6edf3;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;">Research &amp; Strategy Changelog</h3>
+  <div id="bbl-changelog" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"><div style="color:#8b949e;font-size:12px;">Loading changelog&hellip;</div></div>
+  <p style="font-size:11px;color:#8b949e;">Paper-only research log. Backtest figures are out-of-sample results from pre-registered studies and are not predictions; no strategy above has passed the promotion gate. Not financial advice.</p>
+</section>
+
+<script>
+(function () {
+  var API = 'https://btc-brain-live-production.up.railway.app';
+  var SNAP = 'https://raw.githubusercontent.com/claytoncamera/loopholemaxing/btc-brain-data/snapshots/latest/';
+  var SEED = '/btc-brain/data/public/btc-brain-live/';
+  var FILES = { signal: 'signal.json', 'paper-ledger': 'paper-ledger.json', changelog: 'changelog.json', 'research-runs': 'research-runs.json', 'forward-oos': 'forward-oos.json' };
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '\u2014' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(v, d) { return (v == null || isNaN(v)) ? '\u2014' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function getJSON(url, ms) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function load(name) {
+    return getJSON(API + '/api/' + name).then(function (j) { return { src: 'live', data: j }; })
+      .catch(function () { return getJSON(SNAP + FILES[name]).then(function (j) { return { src: 'daily snapshot', data: j }; }); })
+      .catch(function () { return getJSON(SEED + FILES[name]).then(function (j) { return { src: 'bundled seed', data: j }; }); })
+      .catch(function () { return { src: 'unavailable', data: null }; });
+  }
+  function renderSignal(s) {
+    if (!s || !s.price) { $('bbl-price').textContent = 'Feed unavailable'; return; }
+    $('bbl-price').textContent = '$' + num(s.price.btc_perp_okx, 1);
+    $('bbl-spot').textContent = 'spot $' + num(s.price.btc_spot_coinbase, 1) + ' | basis ' + num(s.price.basis_bps, 1) + ' bps';
+    var r = s.regime || {};
+    $('bbl-regime').innerHTML = 'daily: <b>' + esc(r.daily) + '</b> | 1h: ' + esc(r.h1) + '<br>4h RSI ' + num(r.rsi14_4h, 1) + ' | funding ' + esc(r.funding_current) + ' | ' + esc(r.session);
+    $('bbl-updated').textContent = 'cycle: ' + esc(s.generated_at_et || s.generated_at_utc);
+    var html = '';
+    Object.keys(s.strategies || {}).forEach(function (k) {
+      var v = s.strategies[k];
+      var col = v.status === 'open_paper_position' ? '#f7931a' : (v.status === 'signal' ? '#58a6ff' : '#8b949e');
+      var oa = v.open_alert;
+      html += '<div style="padding:12px;background:#0d1117;border:1px solid #21262d;border-radius:10px;">' +
+        '<div style="font-family:monospace;font-size:13px;font-weight:700;color:#e6edf3;">' + esc(k) + ' <span style="font-weight:400;color:#8b949e;">' + esc(v.timeframe) + '</span></div>' +
+        '<div style="font-size:11px;color:#d2a8ff;margin:4px 0;">tier: ' + esc(v.tier) + '</div>' +
+        '<div style="font-size:12px;color:' + col + ';font-weight:700;">' + esc((v.status || '').replace(/_/g, ' ')) + ' | latest bar: ' + esc(v.latest_bar_signal) + '</div>' +
+        (oa ? '<div style="font-size:11px;color:#c9d1d9;font-family:monospace;margin-top:4px;">' + esc(oa.direction) + ' @ ' + num(oa.entry_ref, 1) + ' | SL ' + num(oa.stop_loss, 1) + ' | TP ' + num(oa.tp1, 1) + ' | ' + esc(oa.leverage_suggested) + 'x (paper)</div>' : '') +
+        '</div>';
+    });
+    $('bbl-strategies').innerHTML = html || '<div style="color:#8b949e;font-size:12px;">No strategy data.</div>';
+  }
+  function renderLedger(l) {
+    if (!l) { $('bbl-alerts').innerHTML = '<tr><td colspan="8" style="padding:8px;color:#8b949e;">Ledger unavailable.</td></tr>'; return; }
+    var g = (l.summary && l.summary.promotion_gate_progress) || {};
+    var n = (l.summary && l.summary.n) || 0, need = g.n_required || 100;
+    $('bbl-gate-bar').style.width = Math.min(100, n / need * 100) + '%';
+    var ci = g.ci95_bps || [null, null];
+    $('bbl-gate-text').textContent = n + ' / ' + need + ' resolved | 95% CI [' + num(ci[0], 1) + ', ' + num(ci[1], 1) + '] bps | ' + (g.passed ? 'GATE PASSED' : 'gate not passed');
+    var s = l.summary || {};
+    $('bbl-ledger-stats').innerHTML = 'win rate: <b>' + (s.win_rate_pct == null ? '\u2014' : num(s.win_rate_pct, 1) + '%') + '</b>' +
+      '<span>expectancy: <b>' + (s.expectancy_bps == null ? '\u2014' : num(s.expectancy_bps, 1) + ' bps') + '</b></span>' +
+      '<span>max DD (1x): <b>' + (s.max_dd_pct == null ? '\u2014' : num(s.max_dd_pct, 2) + '%') + '</b></span>' +
+      '<span>alerts: <b>' + esc(s.totals && s.totals.alerts) + '</b> | unfilled: <b>' + esc(s.totals && s.totals.unfilled) + '</b></span>' +
+      '<span>ledger since: <b>' + esc(l.ledger_started_utc) + '</b></span>';
+    var res = {}; (l.recent_resolved || []).forEach(function (r) { res[r.alert_id] = r; });
+    var rows = (l.recent_alerts || []).slice(0, 25).map(function (a) {
+      var r = res[a.alert_id];
+      var st = r ? (r.exit_reason + (r.net_bps != null ? ' | ' + num(r.net_bps, 1) + ' bps | ' + num(r.levered_net_pct, 2) + '% @' + r.leverage + 'x' : '')) : 'open (paper)';
+      var col = r ? (r.net_bps > 0 ? '#3fb950' : (r.net_bps == null ? '#8b949e' : '#f85149')) : '#f7931a';
+      return '<tr style="border-bottom:1px solid #161b22;"><td style="padding:6px;color:#c9d1d9;">' + esc(a.alert_id) + '</td><td>' + esc(a.direction) + '</td><td>' + num(a.entry_ref, 1) + '</td><td>' + num(a.stop_loss, 1) +
+        '</td><td>' + num(a.tp1, 1) + '</td><td>' + esc(a.leverage_suggested) + 'x</td><td>' + num(a.liq_buffer_pct, 2) + '%</td><td style="color:' + col + ';">' + esc(st) + '</td></tr>';
+    });
+    $('bbl-alerts').innerHTML = rows.join('') || '<tr><td colspan="8" style="padding:8px;color:#8b949e;">No paper alerts yet &mdash; the engine only alerts when a pre-registered setup triggers.</td></tr>';
+  }
+  function renderRuns(j) {
+    var runs = (j && j.runs) || [];
+    $('bbl-runs').innerHTML = runs.map(function (r) {
+      return '<tr style="border-bottom:1px solid #161b22;"><td style="padding:6px;color:#c9d1d9;">' + esc(r.run_id) + '</td><td>' + esc((r.date || '').slice(0, 16)) + '</td><td>' + esc(r.timeframe) + '</td><td>' + esc(r.config_count) +
+        '</td><td>' + esc(r.passers_train_val) + '</td><td style="color:' + (r.passers_oos_gate > 0 ? '#3fb950' : '#f85149') + ';">' + esc(r.passers_oos_gate) + '</td><td>' + esc(r.best_candidate) + '</td><td>' + esc(r.verdict) + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:8px;color:#8b949e;">Research runs unavailable.</td></tr>';
+  }
+  function renderChangelog(j) {
+    var es = ((j && j.entries) || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    $('bbl-changelog').innerHTML = es.map(function (e) {
+      return '<div style="padding:12px 14px;background:#0d1117;border:1px solid #21262d;border-left:3px solid ' + (e.source === 'runtime' ? '#58a6ff' : '#f7931a') + ';border-radius:8px;">' +
+        '<div style="font-size:11px;color:#8b949e;font-family:monospace;">' + esc((e.date || '').slice(0, 16).replace('T', ' ')) + ' UTC | ' + esc(e.type) + ' | ' + esc(e.source) + '</div>' +
+        '<div style="font-size:14px;font-weight:700;color:#e6edf3;margin:4px 0;">' + esc(e.title) + '</div>' +
+        (e.summary ? '<div style="font-size:12px;color:#c9d1d9;line-height:1.5;">' + esc(e.summary) + '</div>' : '') +
+        (e.verdict ? '<div style="font-size:12px;color:#d2a8ff;margin-top:4px;">Verdict: ' + esc(e.verdict) + '</div>' : '') + '</div>';
+    }).join('') || '<div style="color:#8b949e;font-size:12px;">Changelog unavailable.</div>';
+  }
+  function refresh() {
+    Promise.all(['signal', 'paper-ledger', 'research-runs', 'changelog'].map(load)).then(function (o) {
+      renderSignal(o[0].data); renderLedger(o[1].data); renderRuns(o[2].data); renderChangelog(o[3].data);
+      var src = o[0].src;
+      $('bbl-source').textContent = 'source: ' + src + (src === 'live' ? ' (Railway API)' : '');
+      $('bbl-badge').style.opacity = src === 'live' ? '1' : '.6';
+    });
+  }
+  refresh();
+  setInterval(function () { if (!document.hidden) refresh(); }, 60000);
+})();
+<\/script>
+<!-- =================== /BTC-BRAIN-LIVE =================== -->
+
 <section class="chapter" id="live-market">
   <div class="chapter-header">
     <div class="chapter-number" style="color:#3fb950;">LIVE INTELLIGENCE</div>
